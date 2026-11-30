@@ -489,7 +489,7 @@ npx tsx src/filename.ts
 
 ---
 10. Lesson summary
------------------------------------------------------------------------------
+-----------------------------------------------------------------------
 | Concept          | Meaning                                               |
 |------------------|-------------------------------------------------------|
 | Node.js          | A runtime environment for executing JavaScript outside the browser.|
@@ -500,7 +500,7 @@ npx tsx src/filename.ts
 | `src`            | Contains our original source code.                     |
 | `tsx`            | Executes TypeScript files directly.                    |
 | `tsc`            | Checks and compiles TypeScript code.                   |
------------------------------------------------------------------------------
+-----------------------------------------------------------------------
 
 
 
@@ -538,17 +538,18 @@ backend-fundamentals/
 ├── package-lock.json
 └── tsconfig.json
 
---------------------------------------------------------------------------------
-| File or folder      | Responsibility                                      |
-|---------------------|---------------------------------------------------- |
-| `node_modules/`     | Contains installed packages.                        |
-| `src/`              | Contains the original TypeScript source code.       |
-| `dist/`             | Contains the compiled JavaScript files.             |
-| `server.ts`         | Creates and starts the backend server.              |
-| `package.json`      | Contains project information, dependencies, and scripts. |
+-----------------------------------------------------------------------
+| File or folder      | Responsibility                              |
+|---------------------|---------------------------------------------|
+| `node_modules/`     | Contains installed packages.                |
+| `src/`              | Contains the original TypeScript source code. |
+| `dist/`             | Contains the compiled JavaScript files.     |
+| `server.ts`         | Creates and starts the backend server.      |
+| `package.json`      | Contains project information, dependencies, and scripts.|
 | `package-lock.json` | Records the resolved versions of installed dependencies.|
-| `tsconfig.json`     | Contains TypeScript configuration settings.         |
---------------------------------------------------------------------------------
+| `tsconfig.json`     | Contains TypeScript configuration settings. |
+-----------------------------------------------------------------------
+
 As we introduce Express.js, databases, authentication, and other backend features, we can expand this structure.
 
 B. Project structure for a growing backend application
@@ -743,3 +744,6 @@ console.log(getCourses());
 
 -Step 5. Run the application
 npx tsx src/main.ts
+
+
+
