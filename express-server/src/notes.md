@@ -750,5 +750,203 @@ app.listen(4400, () => {
 
 
 
+===========================
+3 DECEMBER 2026
+Accessing individual properties in the request body
+We can access individual properties inside `req.body` using dot notation.
+
+## Example. Retrieve a student's name and course
+
+QUESTION:
+## Student Task — Read Student Details from a POST Request
+
+Create an Express server that receives a student’s name and course from Postman and returns a sentence using those values.
+
+### Part 1 — Create the Express server
+1. In your existing Express project, create a file called `src/student-details.ts`.
+2. Import `express` and call `express()` to create an app called `app`.
+3. Add `app.use(express.json())` **above your route** so Express can read the JSON request body.
+4. Create a **`POST /students`** route using `app.post()`. Give the route handler two parameters, `req` and `res`.
+5. Inside the route handler, read `req.body.name` into a variable called `name` and `req.body.course` into a variable called `course`.
+6. Use `res.send()` and a template literal to return a plain-text sentence in the format `<name> is studying <course>.` Include the full stop.
+7. Start the server on **port `4000`**. When it starts, display `Server is running on port 4000` in the terminal.
+
+==============
+
+### Part 2 — Run and test your server
+1. Open the terminal in your project folder and run:
+   npx tsx src/student-details.ts
+
+2. In Postman, create a new request and select **POST**.
+3. Enter `http://localhost:4000/students` as the request URL.
+4. Open the **Body** tab, select **raw**, and choose **JSON** from the dropdown.
+5. Enter this request body and click Send:
+   {
+     "name": "David",
+     "course": "JavaScript"
+   }
+   
+
+6. Confirm that Postman shows **`200 OK`** and the response body displays:
+   David is studying JavaScript.
+
+7. Change the name to `Ada` and the course to `TypeScript` **in Postman**, then send the request again. The same route should return `Ada is studying TypeScript.` without any changes to your server code.
+
+SOLUTION:
+import express from "express";
 
 
+const app = express();
+
+
+app.use(express.json());
+
+
+// post route handler
+app.post("/students", (req, res) => {
+    // OPTION ONE: DOT NOTATION
+    // const name = req.body.name;
+    // const course = req.body.course;
+
+    // OPTION TWO: USING OBJECT DESTRUCTURING
+    const { name, course } = req.body;
+    res.send(`${name} is studying ${course}`)
+});
+
+app.listen(4800, () => {
+    console.log("Server is running on http://localhost:4800");
+    
+});
+
+
+
+===============
+ Returning request body data as JSON
+
+## Example 3. Receive and return a student object
+QUESTION:
+## Student Task — Receive Student Data and Return It as JSON
+
+Create an Express server that receives a student’s `name` and `course` from Postman and sends both values back in a JSON response.
+
+### Part 1 — Create the Express server
+1. In your existing Express project, create a file called `src/student-json.ts`.
+2. Import `express` and call `express()` to create an app called `app`.
+3. Add `app.use(express.json())` above your routes so Express can read the incoming JSON request body.
+4. Create a `POST /students` route using `app.post()`. Give the route handler two parameters, `req` and `res`.
+5. Inside the route handler, use **object destructuring** to retrieve `name` and `course` from `req.body`.
+6. Use `res.status(200).json()` to return an object with three properties:
+   - `message` with the value `"Student data received"`
+   - `name` with the value retrieved from the request body
+   - `course` with the value retrieved from the request body
+7. Start the server on port `4000` and display `Server is running on port 4000` in the terminal.
+
+
+
+### Part 2 — Test your route in Postman
+1. If your previous server is still running on port `4000`, stop it with `Ctrl+C` in its terminal. Then run:
+   npx tsx src/student-json.ts
+
+2. In Postman, send a **POST** request to `http://localhost:4000/students`.
+3. Select **Body → raw → JSON** and enter:
+   {
+     "name": "Ada",
+     "course": "Node.js"
+   }
+
+4. Click Send. Confirm that the status is **`200 OK`** and the response body contains:
+   {
+     "message": "Student data received",
+     "name": "Ada",
+     "course": "Node.js"
+   }
+
+5. Change only the `course` value in Postman to `"Express"` and send the request again. Confirm that the response shows `"course": "Express"`.
+
+Check your understanding:** Which line reads the incoming JSON, and which line sends the JSON response?
+SOLUTION:
+import express from "express";
+
+const app = express();
+
+
+app.use(express.json());
+
+
+// post route handler
+app.post("/students", (req, res) => {
+    const { name, course } = req.body;
+    res.status(200).json({
+        message: "Student data received",
+        name,
+        course
+    })
+});
+
+app.listen(4800, () => {
+    console.log("Server is running on http://localhost:4800");
+    
+});
+
+
+
+==================
+Validating request body data
+Validation is the process of checking whether incoming data meets the application's requirements before processing it.
+
+For example, if a student registration requires a name and an email address, the server should check that both values have been supplied.
+
+
+## Student Task — Check for Missing Registration Details
+
+Create an Express route that receives a `name` and an `email` from Postman. If either field is missing, return an error. If both fields are provided, return the registration details as JSON.
+
+### Part 1 — Build the route
+
+1. In your Express project, create `src/registration-validation.ts`.
+2. Import `express`, create an app called `app`, and add `app.use(express.json())` before your routes.
+3. Create a `POST /register` route with `req` and `res` as the handler parameters.
+4. Inside the handler, use object destructuring to retrieve `name` and `email` from `req.body ?? {}`. The empty object is a fallback when the request body is missing.
+5. Use `if (!name || !email)` to check whether either value is missing or empty. Inside the `if` block, send `400 Bad Request` with the message `"Name and email are required."` in a JSON object. Add `return;` immediately after sending the error response.
+6. After the `if` block, send **`200 OK`** with a JSON object containing the message `"Registration details received."` and the `name` and `email` from the request.
+7. Start the server on port `4000` and log `Server is running on port 4000`.
+
+
+
+### Part 2 — Test the route in Postman
+If another server is running on port `4000`, stop it with `Ctrl+C`. Then run:
+npx tsx src/registration-validation.ts
+
+
+In Postman, select **POST**, enter `http://localhost:4000/register`, and choose **Body → raw → JSON**.
+
+Test 1 — Send both fields
+{
+  "name": "Ada",
+  "email": "ada@example.com"
+}
+
+
+Confirm that you receive **`200 OK`** and this response:
+{
+  "message": "Registration details received.",
+  "name": "Ada",
+  "email": "ada@example.com"
+}
+
+
+Test 2 — Omit the email
+{
+  "name": "Ada"
+}
+
+
+Confirm that you receive **`400 Bad Request`** and this response:
+{
+  "message": "Name and email are required."
+}
+
+
+Check your understanding
+1. Why does the validation use `||` between `!name` and `!email`?
+2. If you remove `return;`, which response will the handler try to send after the `400 Bad Request` response?
