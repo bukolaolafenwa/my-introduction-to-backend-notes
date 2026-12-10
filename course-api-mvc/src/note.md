@@ -16,8 +16,8 @@ Continue in your existing Express and TypeScript `course-api` project. Move the 
 
 This API sends JSON directly from the controllers, so you only need the model, controllers, routes, and server setup for this exercise.
 
-| File | Responsibility                 |
-|------|--------------------------------|
+| File                         | Responsibility                                         |
+|------------------------------|--------------------------------------------------------|
 | `src/models/course.model.ts` | Stores course records and assigns IDs to new courses |
 | `src/controllers/course.controller.ts` | Reads the request, validates the title, calls the model, and sends JSON |
 | `src/routes/course.routes.ts` | Connects each HTTP method and router path to its controller |

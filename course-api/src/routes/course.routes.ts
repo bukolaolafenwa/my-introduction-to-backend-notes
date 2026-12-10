@@ -1,10 +1,12 @@
 import { Router } from "express";
-import { getCourses } from "../controllers/course.controller.js";
+import { getCourses, replaceCourse, deleteCourse } from "../controllers/course.controller.js";
 
 
 const router = Router();
 
 router.get("/", getCourses);
+router.put("/:id", replaceCourse);
+router.delete("/:id", deleteCourse);
 
 
 export default router;
