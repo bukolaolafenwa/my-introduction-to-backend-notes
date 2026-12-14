@@ -496,8 +496,298 @@ dist/
 
 
 3. Create a database configuration file
-TO BE CONTINUED FROM HERE...
+4. Create a database configuration file: SINGLE FILE:
+QUESTION:
+# Practice task: Connect a Classroom Library API to MongoDB
 
+A school wants to start building a Classroom Library API. Your task is to create an Express application that connects to MongoDB and starts a server.
+
+For this exercise, write the **database connection and server setup in the same `src/server.ts` file**.
+
+## What the application should do
+
+When you start the application, it should:
+
+1. Load settings from a `.env` file.
+2. Check that a MongoDB connection string exists.
+3. Connect to MongoDB.
+4. Start the Express server **after the database connection succeeds**.
+5. Display an error if startup fails.
+
+When a user visits the home route, the API should send a message.
+## Project structure
+
+Your project should include:
+classroom-library/
+├── src/
+│   └── server.ts
+├── .env
+├── .gitignore
+├── package.json
+└── tsconfig.json
+
+## Part 2: Set up the server
+
+Open `src/server.ts` and complete the following steps.
+
+### Step 3: Import the packages
+
+At the top of the file:
+
+1. Import `"dotenv/config"` to load values from `.env`.
+2. Import `express` from `"express"`.
+3. Import `mongoose` from `"mongoose"`.
+
+### Step 4: Create the app and read the settings
+
+1. Call `express()` and store the result in a constant named `app`.
+2. Read `PORT` from `process.env`.
+3. Convert the port to a number and store it in a constant named `port`.
+4. Use `3000` as the fallback if no usable port is supplied.
+5. Read `MONGODB_URI` from `process.env` and store it in a constant named `mongoUri`.
+
+Check: The environment variable name in your code must match the name in `.env` exactly.
+
+### Step 5: Add JSON middleware
+Use `app.use()` to add `express.json()` middleware.
+
+This will allow the API to read JSON request bodies when you add more routes later.
+
+### Step 6: Create a home route
+
+Use `app.get()` to create a route for:
+GET /
+
+The route should send this plain-text response:
+Classroom Library API is running!
+
+---
+
+## Part 3: Connect to MongoDB and start the server
+
+### Step 7: Create `startServer`
+
+Create an asynchronous function named `startServer` with the TypeScript return type `Promise<void>`.
+
+Inside the function:
+
+1. Check whether `mongoUri` is missing.
+2. If it is missing, throw an error with this message:
+   MONGODB_URI is missing from the environment.
+
+3. Call `mongoose.connect()` and pass `mongoUri`.
+4. Use `await` to wait for MongoDB to connect.
+5. After a successful connection, print:
+   Connected to MongoDB!
+   
+
+6. Inside `startServer`, after the connection, call `app.listen()` using the `port` variable.
+7. Inside the `app.listen()` callback, print the server address. If the port is `3000`, the message should be:
+   Server running at http://localhost:3000
+
+Check: Do not place `app.listen()` outside `startServer`. The server should start listening only after the database connects.
+
+### Step 8: Call the function and handle errors
+
+After defining `startServer`:
+
+1. Call `startServer()`.
+2. Add a `.catch()` handler.
+3. Print `Could not start the application:` followed by the error.
+4. Set `process.exitCode` to `1`.
+
+---
+
+## Part 4: Run and test
+
+### Test 1: Start the application
+
+Make sure MongoDB is available, then run:
+npm run dev
+
+
+You should see:
+Connected to MongoDB!
+Server running at http://localhost:3000
+
+
+### Test 2: Open the home route
+
+Open this address in your browser:
+http://localhost:3000
+
+
+You should see:
+Classroom Library API is running!
+
+
+
+===========================
+FOR SEPARATION OF CONCERNS
+===========================
+UPDATED STRUCTURE:
+classroom-library/
+├── src/
+│   ├── config/
+│   │   └── database.ts
+│   └── server.ts
+├── .env
+├── .gitignore
+├── package.json
+└── tsconfig.json
+
+QUESTION:
+## Practical Task — Connecting the Classroom Library API to MongoDB
+
+### Question
+
+You have been asked to build a backend application for a classroom library management system using Node.js, Express, TypeScript and MongoDB.
+
+Your task is to establish a connection between your Express application and MongoDB using Mongoose while implementing **separation of concerns**.
+
+Ensure that the database connection logic is contained in a separate file and that the Express server starts only after a successful database connection.
+
+### Task 1 — Create the project structure
+
+Inside your existing `classroom-library` project, create a folder called `config` inside the `src` folder.
+
+Inside the `config` folder, create a file called `database.ts`.
+
+Your project structure should look like this:
+
+```text
+classroom-library/
+├── src/
+│   ├── config/
+│   │   └── database.ts
+│   └── server.ts
+├── .env
+├── .gitignore
+├── package.json
+└── tsconfig.json
+```
+
+### Task 2 — Configure environment variables
+
+Inside your `.env` file:
+
+1. Create an environment variable called `PORT` and assign it the value `3000`.
+2. Create an environment variable called `MONGODB_URI`.
+3. Assign your MongoDB connection string to `MONGODB_URI`.
+4. Ensure that your `.env` file is included in `.gitignore`.
+
+### Task 3 — Create the database connection function
+
+Inside `src/config/database.ts`:
+
+1. Import Mongoose.
+2. Create and export an asynchronous function called `connectDatabase`.
+3. Specify `Promise<void>` as the function's return type.
+4. Retrieve the MongoDB connection string from `process.env.MONGODB_URI` and store it in a variable called `mongoUri`.
+5. Check whether `mongoUri` exists.
+6. If it is missing, throw an error with the following message:
+
+```text
+MONGODB_URI is missing from the environment.
+```
+
+7. Use `mongoose.connect()` to establish a connection to MongoDB.
+8. Use the `await` keyword to wait for the database connection to complete.
+9. Display the following message in the terminal when the connection is successful:
+
+```text
+Connected to MongoDB!
+```
+
+### Task 4 — Configure the Express server
+
+Inside `src/server.ts`:
+
+1. Import `dotenv/config` to load environment variables.
+2. Import Express.
+3. Import the `connectDatabase` function from `./config/database.js`.
+4. Create an Express application called `app`.
+5. Retrieve the port number from `process.env.PORT`.
+6. Convert the port value to a number and use `3000` as the fallback port.
+7. Register the `express.json()` middleware to allow the application to receive JSON request bodies.
+8. Create a GET route for `/` that returns the following message:
+
+```text
+Classroom Library API is running!
+```
+
+### Task 5 — Start the server
+
+Inside `src/server.ts`:
+
+1. Create an asynchronous function called `startServer`.
+2. Specify `Promise<void>` as its return type.
+3. Call the `connectDatabase()` function inside `startServer`.
+4. Use `await` to ensure that MongoDB connects successfully before starting the Express server.
+5. Use `app.listen()` to start the server.
+6. Display the following message in the terminal when the server starts:
+
+```text
+Server running at http://localhost:3000
+```
+
+### Task 6 — Implement error handling
+
+1. Call the `startServer()` function.
+2. Use the `.catch()` method to handle any rejected promise.
+3. Specify `unknown` as the error type.
+4. Use `console.error()` to display the following message alongside the actual error:
+
+```text
+Could not start the application:
+```
+
+5. Set `process.exitCode` to `1` to indicate that the application encountered an error.
+
+### Task 7 — Test your application
+
+Start your application using:
+npm run dev
+
+
+Perform the following tests.
+
+| Test | Expected result |
+|---|---|
+| Start the application with a valid MongoDB connection string | MongoDB connects successfully and the server starts. |
+| Visit `http://localhost:3000` in your browser | `Classroom Library API is running!` |
+| Temporarily remove `MONGODB_URI` from `.env` and restart the application | `MONGODB_URI is missing from the environment.` |
+| Provide an invalid MongoDB connection string and restart the application | A database connection error is displayed and the Express server does not start. |
+
+Restore your correct MongoDB connection string after testing.
+
+### Expected terminal output
+Connected to MongoDB!
+Server running at http://localhost:3000
+
+
+### Learning objectives
+
+By the end of this practical task, students should be able to:
+
+- Connect a Node.js application to MongoDB using Mongoose.
+- Store and retrieve environment variables.
+- Understand separation of concerns.
+- Create, export and import functions.
+- Use `async` and `await`.
+- Understand the purpose of `Promise<void>`.
+- Implement basic error handling.
+- Start an Express server after establishing a database connection.
+
+
+
+
+
+
+
+==========================================
+NEW TASK: STUDENT-RECOREDS-API TASK
+==========================================
 
 # Practice task: Define a Book schema and create a model
 
