@@ -5,13 +5,12 @@ import bookRoutes from "./routes/bookRoutes.js";
 
 const app = express();
 
+app.use(express.json());
+
 app.use("/books", bookRoutes);
 
 // reading the .env content using process.env
 const port = Number(process.env.PORT) || 3900;
-
-
-app.use(express.json());
 
 app.get("/", (req, res) => {
     res.send("Classroom Library API is running!")
