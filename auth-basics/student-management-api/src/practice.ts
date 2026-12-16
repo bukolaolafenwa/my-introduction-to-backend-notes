@@ -1,3 +1,6 @@
+import { hashPassword, comparePassword } from "./utils/passwordUtils.js";
+
+
 interface User {
     name: string;
     email: string;
@@ -30,6 +33,29 @@ function accessDashboard (user: User) {
 accessDashboard(student);
 
 
+export const testPassword = async () => {
+    // variables for correct and incorrect passwords
+    const password = "Shalewa12345";
+    const wrongPassword = "WrongPassword";
+
+    // getting the hashed password
+    const hash = await hashPassword(password);
+    console.log(hash);
+
+    // compare correct password and hashed password
+    const correctPassword = await comparePassword(password, hash);
+    
+    // compare incorrect password and hashed password
+    const incorrectPassword = await comparePassword(wrongPassword, hash);
+
+    console.log("Correct Password:", correctPassword);
+    console.log("incorrect Password:", incorrectPassword);
+    
+};
+testPassword();
+
+
+
 
 
 
@@ -55,3 +81,27 @@ accessDashboard(student);
 //    - Display `"Access denied"` if the user is logged in but is not an administrator.
 //    - Display `"Welcome to the admin dashboard"` if the user is an administrator and is logged in.
 // 7. Test all three conditions.
+
+
+// ==========
+// NEXT STEP
+// ==========
+// Instructions
+// 1. Open src/practice.ts.
+// 2. Remove the temporary console.log() statement added in Task 3.1.
+// 3. Import hashPassword and comparePassword from passwordUtils.ts.
+// 4. Create an asynchronous function named testPassword.
+// 5. Inside the function, create a variable named password.
+// 6. Assign "Lara12345" to the variable.
+// 7. Call the hashPassword function.
+// 8. Pass the original password into the function.
+// 9. Await the hashing operation.
+// 10. Store the generated hash in a variable named hash.
+// 11. Display the generated hash in the terminal.
+// 12. Call comparePassword using the correct password and the generated hash.
+// 13. Store the result in a variable named correctPassword.
+// 14. Call comparePassword again using an incorrect password and the same hash.
+// 15. Store the result in a variable named incorrectPassword.
+// 16. Display both comparison results.
+// 17. Call the testPassword function.
+// 18. Run the practice file.
