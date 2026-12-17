@@ -1,36 +1,28 @@
 import 'dotenv/config';
 import express from 'express';
 import { connectDatabase } from './config/database.js';
-import homeRoutes from "./routes/homeRoutes.js"
-
+import authRoutes from './routes/authRoutes.js';
+import studentRoutes from './routes/studentRoutes.js';
+import { globalErrorHandler } from './middleware/globalErrorHandler.js';
+import User from './models/userModel.js';
 
 const app = express();
-
-// reading the .env content using process.env
 const port = Number(process.env.PORT) || 3000;
 
-
 app.use(express.json());
-app.use("/", homeRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/students', studentRoutes);
+app.use(globalErrorHandler);
 
-// app.get("/", (req, res) => {
-//     res.send("Classroom Library API is running!")
-// });
-
-// start server function to facilittate connection to mongodb. also caters for validation. Also contains the app listening on the port.
-async function startServer(): Promise<void>{
-    
-   await connectDatabase();
-    
+async function startServer(): Promise<void> {
+    await connectDatabase();
+    await User.init();
     app.listen(port, () => {
         console.log(`Server is running on http://localhost:${port}`);
-        
     });
-}; 
+}
 
-// call the sartserver function and attach a catch handler.
-startServer().catch((error: unknown) => {
-    console.error("Could not start the application:", error);
-    process.exitCode = 1;
-   
+startServer().catch(() => {
+    console.error('Startup failed. Check MongoDB, indexes and port.');
+    process.exit(1);
 });

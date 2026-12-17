@@ -1,0 +1,9 @@
+import { Router } from "express";
+import { authenticate } from "../middleware/authMiddleware.js";
+
+import { getProfile } from "../controllers/studentController.js";
+
+const router = Router();
+router.use(authenticate);
+router.get("/profile", getProfile);
+export default router;

@@ -614,7 +614,153 @@ Significance:
 
 =======================
 LET'S BEGIN THE STUDENT REGISTRATION PROCESS:
-Question
+
+Learning objectives
+At the end of this practical task, students should be able to:
+1. Explain what a database is.
+2. Explain what MongoDB is.
+3. Explain what Mongoose is.
+4. Differentiate a document from a collection.
+5. Differentiate an interface from a schema.
+6. Explain what a Mongoose model is.
+7. Connect an Express application to MongoDB.
+8. Create a TypeScript interface for student accounts.
+9. Create a Mongoose schema.
+10. Create a Mongoose model.
+11. Validate registration information.
+12. Create reusable application errors.
+13. Create a registration service.
+14. Create a registration controller.
+15. Create a registration route.
+16. Hash passwords before storing them.
+17. Prevent duplicate registrations.
+18. Prevent unauthorized administrator registration.
+19. Implement centralized error handling.
+20. Test registration using Postman.
+21. Verify saved records using MongoDB Compass.
+
+For the Student Management API, we will use MongoDB from the beginning of the registration implementation.
+
+COMMON MONGOOSE METHODS:
+| Method     | Responsibility               |
+|------------|------------------------------|
+| `create()` | Creates and saves a document |
+| `find()` | Retrieves matching documents |
+| `findOne()` | Retrieves one matching document |
+| `findById()` | Retrieves a document using its identifier |
+| `exists()` | Checks whether a matching document exists |
+| `updateOne()` | Updates one matching document |
+| `findByIdAndUpdate()` | Finds and updates a document by ID |
+| `deleteOne()` | Deletes one matching document |
+| `countDocuments()` | Counts matching documents |
+
+-------
+NOTE: What is validation?
+Validation is the process of checking whether supplied information satisfies the requirements of an application before that information is processed or stored.
+
+| Field      | Problem          |
+|------------|------------------|
+| name       | Empty            |
+| email      | Invalid format.  |
+| password   | Too short        |
+| department | Unsupported department |
+| level.     | Unsupported academic level |
+-------
+
+-------
+What is error handling?
+Error handling is the process of identifying and responding to problems that occur during application execution.
+
+Examples include:
+- Missing registration information.
+- Invalid email addresses.
+- Duplicate accounts.
+- Incorrect passwords.
+- Database connection failures.
+- Unauthorized access.
+
+What is centralized error handling?
+Centralized error handling is an approach where application errors are passed to a common error-handling middleware.
+
+This helps us maintain consistent error responses across different endpoints.
+
+| Status code | Meaning | Example          |
+|-------------|---------|------------------|
+| `200` | OK | Successful login |
+| `201` | Created | Successful registration |
+| `400` | Bad Request | Invalid registration information |
+| `401` | Unauthorized | Invalid login credentials |
+| `403` | Forbidden | Student attempting administrator access |
+| `404` | Not Found | Requested account does not exist |
+| `409` | Conflict | Email already registered |
+| `500` | Internal Server Error | Unexpected server error |
+-------
+
+
+-------
+General Question:
+A school requires a registration endpoint that allows students to create accounts on its Student Management application.
+
+Create an endpoint that receives student information, validates the supplied information, hashes the student's password and permanently saves the account in MongoDB.
+Endpoint
+POST http://localhost:5000/api/auth/register
+
+Request body
+{
+    "name": "Lara James",
+    "email": "student5@example.com",
+    "password": "Lara12345!",
+    "department": "Economics",
+    "level": 100
+}
+
+Registration requirements
+The registration endpoint should:
+1. Receive the student's name.
+2. Receive the student's email.
+3. Receive the student's password.
+4. Receive the student's department.
+5. Receive the student's academic level.
+6. Validate all required information.
+7. Validate the email format.
+8. Ensure that the password contains at least eight characters.
+9. Ensure that the password does not exceed bcrypt's 72-byte input limit.
+10. Check whether the email already exists.
+11. Hash the supplied password.
+12. Assign the student role automatically.
+13. Save the account in MongoDB.
+14. Prevent users from registering as administrators.
+15. Return safe account information.
+16. Exclude the password hash from the response.
+Accepted departments
+- Computer Science
+- Engineering
+- Accounting
+- Mathematics
+- Economics
+Accepted academic levels
+- 100
+- 200
+- 300
+- 400
+- 500
+Files to create
+src/config/database.ts
+src/types/userTypes.ts
+src/models/userModel.ts
+src/utils/CustomError.ts
+src/services/authService.ts
+src/controllers/authController.ts
+src/routes/authRoutes.ts
+src/middleware/globalErrorHandler.ts
+
+Files to modify
+src/utils/passwordUtils.ts
+src/server.ts
+.env
+package.json
+
+
 STEP 1: 
 File — src/types/userTypes.ts
 
@@ -763,3 +909,1028 @@ File — src/services/authService.ts
 Inside registerUser, underneath the name validation, write two conditional statements that ensure:
 1. The password contains at least eight characters.
 2. The password does not exceed 72 bytes.
+
+
+
+
+// UPDATES to usertypes and usermodel
+// UPDATED USER SCHEMA
+// | Property         | TypeScript type | Description |
+// |------------------|-----------------|---------|
+// | `name`           | `string`| Student's full name |
+// | `email`         |`string`| Student's email address|
+// | `password`       | `string` | Hashed password |
+// | `role` | `"student" \| "admin"` | Account role |
+// | `profilePicture` |`string \| null`| Profile picture URL |
+// | `createdAt`      | `Date` | Account creation date |
+// | `updatedAt`      | `Date` | Last modification date |
+
+// Instructions
+// 1. Create a folder named types inside src.
+// 2. Create a file named userTypes.ts.
+// 3. Create an interface named IUser.
+// 4. Define all seven properties.
+// 5. Use a union type to restrict the role to "student" or "admin".
+// 6. Allow the profile picture to contain a string or null.
+// 7. Export the interface.
+
+
+// Define the accepted departments
+// Question
+// File — src/types/userTypes.ts
+
+// Create an exported array named departments containing the five academic departments accepted by the Student Management API.
+// Instructions
+// 1. Create a folder named types inside src.
+// 2. Create a file named userTypes.ts.
+// 3. Create a constant named departments.
+// 4. Assign an array to the constant.
+// 5. Add "Computer Science".
+// 6. Add "Engineering".
+// 7. Add "Accounting".
+// 8. Add "Mathematics".
+// 9. Add "Economics".
+// 10. Export the constant.
+
+
+// Why are we creating this array?
+// We will reuse the accepted departments during:
+// - Registration validation.
+// - Mongoose schema validation.
+// - Student filtering.
+// - Student data seeding.
+
+
+// Define the academic levels
+// Question
+// File — src/types/userTypes.ts
+
+// Create an exported array named levels that contains the academic levels accepted by the application.
+// Instructions
+// 1. Open src/types/userTypes.ts.
+// 2. Keep the existing departments array.
+// 3. Create a constant named levels.
+// 4. Assign an array to the constant.
+// 5. Add the numerical values 100, 200, 300, 400 and 500.
+// 6. Ensure the values are numbers.
+// 7. Export the constant.
+
+
+
+// Create the image interface
+// Question
+// File — src/types/userTypes.ts
+
+// Create an interface named IImage that describes the information required to identify an image uploaded to Cloudinary.
+// Requirements
+// | Property | Type      | Purpose             |
+// |----------|-----------|---------------------|
+// | `url` | `string` | Address used to display the image |
+// | `publicId` | `string` | Identifier used to manage the image |
+// Instructions
+// 1. Open src/types/userTypes.ts.
+// 2. Keep the existing department and level arrays.
+// 3. Create an interface named IImage.
+// 4. Create a property named url.
+// 5. Assign url the type string.
+// 6. Create another property named publicId.
+// 7. Assign publicId the type string.
+// 8. Export the interface.
+
+
+// UPDATE USER INTERFACE:
+// | Property | Type       | Description       |
+// |----------|------------|-------------------|
+// | `name`.  | `string`   | Full name |
+// | `email`  | `string` | Email address |
+// | `password`| `string` | Hashed password |
+// | `role`   | `"student" \| "admin"` | Account role |
+// | `department`| `string` | Academic department |
+// | `level` | `number` | Academic level |
+// | `profilePicture`| `IImage \| null` | Profile image |
+// | `portfolioImages`| `IImage[]` | Uploaded portfolio images |
+// | `resetPasswordToken`| `string` | Password recovery token digest |
+// | `resetPasswordExpires` | `Date` | Recovery token expiration |
+// | `sessionVersion` | `number` | Current session version |
+// | `createdAt` | `Date` | Account creation date |
+// | `updatedAt` | `Date` | Last update date |
+
+// Instructions
+// 1. Open src/types/userTypes.ts.
+// 2. Keep the existing arrays and IImage interface.
+// 3. Create an interface named IUser.
+// 4. Create a property named name.
+// 5. Assign it the type string.
+// 6. Create a property named email.
+// 7. Assign it the type string.
+// 8. Create a property named password.
+// 9. Assign it the type string.
+// 10. Create a property named role.
+// 11. Restrict it to "student" or "admin".
+// 12. Create an optional property named department.
+// 13. Assign it the type string.
+// 14. Create an optional property named level.
+// 15. Assign it the type number.
+// 16. Create a property named profilePicture.
+// 17. Allow it to contain an IImage object or null.
+// 18. Create a property named portfolioImages.
+// 19. Assign it an array of IImage objects.
+// 20. Create an optional property named resetPasswordToken.
+// 21. Assign it the type string.
+// 22. Create an optional property named resetPasswordExpires.
+// 23. Assign it the type Date.
+// 24. Create a property named sessionVersion.
+// 25. Assign it the type number.
+// 26. Create a property named createdAt.
+// 27. Assign it the type Date.
+// 28. Create a property named updatedAt.
+// 29. Assign it the type Date.
+// 30. Export the interface.
+
+
+
+// Why are department and level optional?
+// Both students and administrators will use the same account model.
+
+// Students require academic departments and levels.
+
+// Administrators may have neither.
+
+// We will configure the Mongoose schema to require these fields specifically for student accounts.
+// Why have we not included an id property?
+// Mongoose automatically provides an _id property for the document.
+
+// We can retrieve the identifier using:
+// user._id
+
+// Why are we creating password recovery properties now?
+// These properties will be required when we implement forgotten-password and reset-password functionality.
+// What is sessionVersion?
+// A session version is a numerical value stored in a user's account that allows the application to invalidate previously issued login tokens.
+
+// A newly registered account will have:
+// sessionVersion: 0
+
+// After a successful password reset, the application will increment it.
+// sessionVersion: 1
+
+// Previously issued tokens containing version 0 will then fail the session-version check.
+
+// We will examine this in detail when we introduce JWT authentication.
+
+
+USERMODEL:
+// STEP 2: 
+// Create the user schema
+// File — src/models/userModel.ts
+
+// Create a Mongoose schema named userSchema using the IUser interface created in Step 1.
+
+// Database requirements:
+// | Field    | Mongoose type  | Validation       |
+// |----------|----------------|------------------|
+// | `name` | String | Required, minimum 3 characters, trim |
+// | `email` | String | Required, unique, lowercase, trim |
+// | `password` | String | Required, excluded from ordinary queries |
+// | `role` | String | Student or admin, default student |
+// | `profilePicture` | String | Default null |
+// | `createdAt` | Date | Automatically generated |
+// | `updatedAt` | Date | Automatically generated |
+
+
+// Instructions
+// 1. Create a folder named models inside src.
+// 2. Create a file named userModel.ts.
+// 3. Import Mongoose and Schema.
+// 4. Import the IUser interface.
+// 5. Create a schema named userSchema.
+// 6. Apply all the database validation rules.
+// 7. Enable automatic timestamps.
+
+
+// Create and export the user model
+// File — src/models/userModel.ts
+
+// Continue working in the same file.
+
+// Create a Mongoose model named User that uses the userSchema created in Question 1.
+// Instructions
+// 1. Locate the closing bracket of the userSchema.
+// 2. Underneath the schema, declare a variable named User.
+// 3. Call mongoose.model().
+// 4. Supply "User" as the model name.
+// 5. Supply userSchema as the schema.
+// 6. Export the model as the default export.
+
+
+// STEP 2:
+// 5. Import IUser from userTypes.ts.
+// 6. Import IImage from userTypes.ts.
+// 7. Import departments.
+// 8. Import levels.
+
+
+// STEP 3: 
+// Create the image schema
+// Question
+// File — src/models/userModel.ts
+
+// Create a Mongoose schema named imageSchema that describes the structure of an image reference stored inside a user document.
+// Instructions
+// 1. Open src/models/userModel.ts.
+// 2. Keep the existing imports.
+// 3. Create a constant named imageSchema.
+// 4. Create a new instance of Schema.
+// 5. Supply IImage as its TypeScript generic.
+// 6. Create a field named url.
+// 7. Assign it the Mongoose type String.
+// 8. Make the field required.
+// 9. Create a field named publicId.
+// 10. Assign it the Mongoose type String.
+// 11. Make the field required.
+// 12. Disable automatic _id generation for the image subdocument.
+
+
+// Create the conditional validation function
+// Question
+// File — src/models/userModel.ts
+
+// Create a function named isStudent that determines whether the current document represents a student account.
+
+// We will use this function to make the department and academic level compulsory for students.
+// Instructions
+// 1. Open src/models/userModel.ts.
+// 2. Keep the existing imageSchema.
+// 3. Create a regular function named isStudent.
+// 4. Specify IUser as the TypeScript type of this.
+// 5. Retrieve the current document's role using this.role.
+// 6. Compare it with "student".
+// 7. Return the Boolean result.
+SOLUTION:
+export const departments = [
+    "Computer Science",
+    "Engineering",
+    "Accounting",
+    "Mathematics",
+    "Economics"
+];
+
+export const levels = [
+    100,
+    200,
+    300,
+    400,
+    500
+];
+
+export interface IImage {
+    url: string;
+    publicId: string;
+};
+
+// STEP 1
+export interface IUser {
+    name: string;
+    email: string;
+    password: string;
+    role: "student" | "admin";
+    department?: string;
+    level?: number;
+    profilePicture: string | null;
+    portfolioImages: IImage[];
+    resetPasswordToken: string;
+    resetPasswordExpires: Date;
+    sessionVersion: number;
+    createdAt: Date;
+    updatedAt: Date;
+};
+
+
+
+// UPDATED USER SCHEMA
+// Instructions
+// 1. Create a constant named userSchema.
+// 2. Create a new Mongoose schema.
+// 3. Supply the IUser interface as its generic.
+// 4. Define the name field as a required string.
+// 5. Enable trimming for name.
+// 6. Define the email field as a required string.
+// 7. Enable uniqueness for email.
+// 8. Enable lowercase conversion.
+// 9. Enable trimming.
+// 10. Define the password field as a required string.
+// 11. Set its select property to false.
+// 12. Define role as a string.
+// 13. Restrict its values using enum.
+// 14. Accept only "student" and "admin".
+// 15. Set its default value to "student".
+// 16. Define department as a string.
+// 17. Supply the departments array to its enum property.
+// 18. Assign isStudent to its required property.
+// 19. Define level as a number.
+// 20. Supply the levels array to its enum property.
+// 21. Assign isStudent to its required property.
+// 22. Assign imageSchema to profilePicture.
+// 23. Set its default value to null.
+// 24. Define portfolioImages as an array of imageSchema.
+// 25. Set its default value to an empty array.
+// 26. Define resetPasswordToken as a string.
+// 27. Exclude it from ordinary database queries.
+// 28. Define resetPasswordExpires as a date.
+// 29. Exclude it from ordinary database queries.
+// 30. Define sessionVersion as a number.
+// 31. Assign it a default value of 0.
+// 32. Enable automatic timestamps.
+SOOLUTION:
+import mongoose, { Mongoose, Schema } from 'mongoose';
+import { IUser, IImage, departments, levels } from '../types/userTypes.js';
+
+
+const imageSchema = new Schema<IImage> (
+    {
+        url: {
+            type: String,
+            required: true
+        },
+
+        publicId: {
+            type: String,
+            required: true
+        }
+    },
+    {
+        id: false
+    }
+)
+
+function isStudent (this: IUser){
+    return this.role === "student";
+};
+
+const userSchema = new Schema<IUser>(
+    {
+        name: {
+            type: String,
+            required: true,
+            minLength: 3,
+            trim: true
+        },
+        email: {
+            type: String,
+            required: true,
+            unique: true,
+            lowercase: true,
+            trim: true,
+            match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+            
+        },
+        password: {
+            type: String,
+            required: true,
+            select: false
+        },
+        role: {
+            type: String,
+            enum: ["student", "admin"],
+            default: "student"
+        },
+        department: {
+            type: String,
+            enum: departments,
+            required: isStudent
+        },
+        level: {
+            type: Number,
+            enum: levels,
+            required: isStudent
+        },
+        profilePicture: {
+            type: String,
+            default: null
+        },
+        resetPasswordToken: {
+            type: String,
+            select: false
+        },
+        resetPasswordExpires: {
+            type: Date,
+            select: false
+        },
+        sessionVersion: {
+            type: Number,
+            default: 0
+        }
+    },
+    {
+        timestamps: true
+    }
+);
+
+
+const User = mongoose.model("User", userSchema);
+
+export default User;
+
+
+
+
+====================================
+NEXT STEP:
+Create a custom error class
+Lesson — What is a class?
+A class is a blueprint used to create objects containing related properties and methods.
+Example
+class Student {
+    name: string;
+
+    constructor(name: string) {
+        this.name = name;
+    }
+}
+
+We can create an object from this class.
+const student = new Student("Lara James");
+
+What is a constructor?
+A constructor is a special method that runs automatically when an instance of a class is created.
+
+What is inheritance?
+Inheritance allows a class to acquire properties and methods from another class.
+
+In JavaScript and TypeScript, we use the extends keyword to implement inheritance.
+
+What is the built-in Error class?
+JavaScript provides an Error class that allows us to represent application errors.
+throw new Error("Email is required");
+
+The Error object contains information such as its message and stack trace.
+
+For our application, we also want each expected application error to contain an HTTP status code.
+
+
+
+Question
+File — src/utils/CustomError.ts
+
+Create a reusable class named CustomError that extends the built-in JavaScript Error class and accepts an error message and an HTTP status code.
+Instructions
+1. Open the src/utils folder.
+2. Create a file named CustomError.ts.
+3. Create a class named CustomError.
+4. Extend the built-in Error class.
+5. Create a property named statusCode.
+6. Assign it the TypeScript type number.
+7. Create a constructor.
+8. Give the constructor two parameters.
+9. Name the first parameter message.
+10. Assign message the type string.
+11. Name the second parameter statusCode.
+12. Assign statusCode the type number.
+13. Call super().
+14. Supply message as the argument to super().
+15. Assign the supplied status code to this.statusCode.
+16. Export the class as the default export.
+
+=========
+SOLUTION:
+class CustomError extends Error {
+
+    statusCode: number;
+
+    constructor(message: string, statusCode: number) {
+        super(message);
+
+        this.statusCode = statusCode;
+    };
+}
+
+export default CustomError;
+---------------------------
+
+Code explanation
+class CustomError extends Error
+
+Creates a class that inherits the behaviour of the built-in Error class.
+statusCode: number;
+
+Declares an additional property for the HTTP status code.
+super(message);
+
+Passes the error message to the parent Error class.
+this.statusCode = statusCode;
+
+Stores the supplied HTTP status code inside the current error object.
+Example usage
+throw new CustomError(
+    "Email is required",
+    400
+);
+
+throw new CustomError(
+    "Email already exists",
+    409
+);
+
+throw new CustomError(
+    "Access denied",
+    403
+);
+
+We can now create application errors containing appropriate messages and status codes.
+
+We will use this class when validating student passwords.
+
+We created a function that hashes a supplied password.
+
+Before passing user-submitted passwords to that function, we need to ensure that the passwords satisfy our application's requirements.
+
+Our application will require:
+- A minimum of eight Unicode code points.
+- A maximum of 72 UTF-8 bytes.
+- A value that contains more than whitespace.
+
+
+Question
+File — src/utils/passwordUtils.ts
+
+Create a reusable function named validatePassword that checks whether a supplied password satisfies the application's password requirements.
+
+Keep the original hashPassword and comparePassword functions created in Practical Task 3.
+Instructions
+1. Open src/utils/passwordUtils.ts.
+2. Keep the existing bcrypt import.
+3. Import CustomError from ./CustomError.
+4. Create a function named validatePassword.
+5. Give the function one parameter named password.
+6. Assign the parameter the type string.
+7. Check whether the supplied value is a string.
+8. Check whether the password is empty or contains only whitespace.
+9. Throw a 400 error if the password is missing.
+10. Use Array.from(password).length to determine the number of Unicode code points.
+11. Check whether the password contains fewer than eight code points.
+12. Throw a 400 error if the password is too short.
+13. Use Buffer.byteLength(password) to determine the UTF-8 byte size.
+14. Check whether the password exceeds 72 bytes.
+15. Throw a 400 error if the password exceeds 72 bytes.
+16. Export the validation function.
+17. Preserve the original password value without trimming it before hashing.
+SOLUTION:
+import CustomError from "./CustomError.js";
+
+export function validatePassword (password: string) {
+    if (typeof password !== "string" || password.trim() === "") {
+        throw new CustomError("Password is missing.", 400);
+    }
+
+
+    if (Array.from(password).length < 8) {
+        throw new CustomError("Password must contain at least 8 characters.", 400);
+    }
+
+    if (Buffer.byteLength(password) > 72) {
+        throw new CustomError("Password must not exceed 72 bytes.", 400);
+    };
+}
+
+=======================
+
+Create the registration service
+Lesson — What is business logic?
+Business logic refers to the rules and operations that determine how an application processes information.
+
+For example, our school requires that:
+- Every student's email address must be unique.
+- Every student must belong to an accepted department.
+- Every student must have a valid academic level.
+- Passwords must satisfy the application's password requirements.
+- Students must never register themselves as administrators.
+These rules represent part of the application's business logic.
+
+We will implement them inside a service.
+Task 4.9.1 — Import the registration service requirements
+Question
+File — src/services/authService.ts
+
+Create the authentication service file and import the model, utility functions and application error class required for student registration.
+Instructions
+1. Create a folder named services inside src.
+2. Create a file named authService.ts.
+3. Import the User model.
+4. Import the departments array.
+5. Import the levels array.
+6. Import the validatePassword function.
+7. Import the hashPassword function.
+8. Import the CustomError class.
+
+
+NOTE: The registration service contains the business logic required to create an account.
+
+However, it cannot independently receive information from Postman or return an HTTP response.
+
+We need a controller.
+
+========================
+Create the registration controller
+Lesson — Understanding req.body
+The req.body property contains the information submitted in the body of an incoming HTTP request after the appropriate parsing middleware has processed it.
+
+Consider the following request.
+{
+    "name": "Lara James",
+    "email": "student5@example.com",
+    "password": "Lara12345!",
+    "department": "Economics",
+    "level": 100
+}
+
+We can access the individual properties using:
+req.body.name
+
+req.body.email
+
+req.body.password
+
+Alternatively, we can use object destructuring.
+What is object destructuring?
+Object destructuring is a JavaScript feature that allows us to extract properties from an object and assign them to individual variables.
+Example
+const {
+    name,
+    email,
+    password,
+    department,
+    level
+} = req.body;
+
+Question
+File — src/controllers/authController.ts
+
+Create an asynchronous controller named register that receives student registration information, passes the information to the registration service and returns a successful HTTP response.
+
+Instructions
+1. Open the src/controllers folder.
+2. Create a file named authController.ts.
+3. Import Request from Express.
+4. Import Response from Express.
+5. Import registerUser from authService.ts.
+6. Create an asynchronous function named register.
+7. Give the function two parameters.
+8. Name the first parameter req.
+9. Assign it the Request type.
+10. Name the second parameter res.
+11. Assign it the Response type.
+12. Extract name from the request body.
+13. Extract email.
+14. Extract password.
+15. Extract department.
+16. Extract level.
+17. Provide an empty object when the request body is missing.
+18. Create a constant named user.
+19. Call registerUser().
+20. Supply the extracted registration information in the correct order.
+21. Await the registration operation.
+22. Assign the returned account information to user.
+23. Set the HTTP response status to 201.
+24. Return a JSON response.
+25. Include the message "Registration successful".
+26. Include the newly registered user.
+27. Export the controller function.
+Solution
+File — src/controllers/authController.ts
+import type {
+    Request,
+    Response
+} from "express";
+
+import {
+    registerUser
+} from "../services/authService";
+
+export async function register(
+    req: Request,
+    res: Response
+) {
+
+    const {
+        name,
+        email,
+        password,
+        department,
+        level
+    } = req.body ?? {};
+
+    const user = await registerUser(
+        name,
+        email,
+        password,
+        department,
+        level
+    );
+
+    res.status(201).json({
+        message: "Registration successful",
+        user: user
+    });
+}
+
+-----------
+Code explanation
+req.body ?? {}
+
+The nullish coalescing operator ?? provides a fallback when req.body is null or undefined.
+
+This prevents destructuring an absent request body from causing an unexpected error.
+const user = await registerUser(...)
+
+Passes the registration information to the service and waits for the operation to complete.
+res.status(201).json()
+
+Returns a JSON response indicating that a new resource has been created.
+Why are we not using try...catch inside this controller?
+Our project uses Express 5.
+
+Express 5 forwards rejected Promises from asynchronous route handlers to the error-handling middleware.
+
+How this leads to the creation of middleware...
+The controller can receive registration information and return a response. We need to define the endpoint that will execute the controller.
+
+-----------------
+Create the registration route
+Question
+File — src/routes/authRoutes.ts
+
+Create an Express router that executes the registration controller whenever a client sends a POST request to /register.
+Instructions
+1. Open the src/routes folder.
+2. Create a file named authRoutes.ts.
+3. Import Router from Express.
+4. Import register from authController.ts.
+5. Create a constant named router.
+6. Assign the result of calling Router() to it.
+7. Call router.post().
+8. Supply "/register" as the first argument.
+9. Supply register as the second argument.
+10. Export the router as the default export.
+Solution
+File — src/routes/authRoutes.ts
+import { Router } from "express";
+
+import {
+    register
+} from "../controllers/authController";
+
+const router = Router();
+
+router.post("/register", register);
+
+export default router;
+
+
+The registration operation can now be connected to an endpoint.
+
+However, our service may throw errors when an email already exists, a password is invalid or a required property is missing.
+
+We need middleware that converts these errors into understandable HTTP responses.
+
+
+-------------------------
+Task - Create the global error handler
+Lesson — What is error-handling middleware?
+Error-handling middleware is a special Express middleware function responsible for processing application errors and returning appropriate HTTP responses.
+
+An ordinary middleware function commonly receives three parameters.
+(req, res, next)
+
+An error-handling middleware function receives four parameters.
+(error, req, res, next)
+
+Parameter	Responsibility
+error	Contains the error that occurred
+req	Represents the incoming request
+res	Allows us to send a response
+next	Passes control to the next handler
+Question
+File — src/middleware/globalErrorHandler.ts
+
+Create a centralized error-handling middleware named globalErrorHandler that processes custom application errors, MongoDB duplicate-key errors, Mongoose validation errors and unexpected application errors.
+Instructions
+1. Create a folder named middleware inside src.
+2. Create a file named globalErrorHandler.ts.
+3. Import ErrorRequestHandler from Express.
+4. Import Mongoose.
+5. Import CustomError.
+6. Create a constant named globalErrorHandler.
+7. Assign it the ErrorRequestHandler type.
+8. Create a function with four parameters.
+9. Name them error, req, res and next.
+10. Check whether response headers have already been sent.
+11. Pass the error to next if the response has already started.
+12. Check whether the supplied error is an instance of CustomError.
+13. Retrieve its HTTP status code.
+14. Retrieve its message.
+15. Return both through the appropriate HTTP response.
+16. Check whether the MongoDB error code is 11000.
+17. Return 409 for duplicate email errors.
+18. Check whether the error is a Mongoose validation error.
+19. Return 400 for invalid request information.
+20. Return 500 for unexpected application errors.
+21. Export the middleware.
+Solution
+File — src/middleware/globalErrorHandler.ts
+import type {
+    ErrorRequestHandler
+} from "express";
+
+import mongoose from "mongoose";
+
+import CustomError from "../utils/CustomError";
+
+export const globalErrorHandler:
+    ErrorRequestHandler = (
+        error,
+        req,
+        res,
+        next
+    ) => {
+
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    if (error instanceof CustomError) {
+
+        res.status(error.statusCode).json({
+            message: error.message
+        });
+
+        return;
+    }
+
+    if (error?.code === 11000) {
+
+        res.status(409).json({
+            message: "Email already exists"
+        });
+
+        return;
+    }
+
+    if (
+        error instanceof mongoose.Error.ValidationError
+        || error?.status === 400
+    ) {
+
+        res.status(400).json({
+            message: "Invalid request"
+        });
+
+        return;
+    }
+
+    res.status(500).json({
+        message: "Internal server error"
+    });
+};
+
+What is instanceof?
+The instanceof operator determines whether an object belongs to a particular class or inherits from it.
+error instanceof CustomError
+
+Checks whether the error was created using our custom error class.
+What is error code 11000?
+MongoDB uses error code 11000 to indicate a duplicate-key error.
+
+For our current application, this can occur when an email address violates the unique email index.
+
+
+
+-----------------
+Connect the registration route and global error handler
+
+### Question
+
+**File — `src/server.ts`**
+
+Modify the existing Express server to support student registration, database connectivity and centralized error handling while retaining the existing home routes.
+
+### Instructions
+
+1. Open `src/server.ts`.
+2. Keep the existing Express import.
+3. Keep the existing dotenv configuration.
+4. Keep the existing home routes import.
+5. Import `connectDatabase` from `./config/database`.
+6. Import `authRoutes` from `./routes/authRoutes`.
+7. Import `globalErrorHandler` from `./middleware/globalErrorHandler`.
+8. Import the `User` model from `./models/userModel`.
+9. Keep the existing Express application initialization.
+10. Keep the existing port configuration.
+11. Register `express.json()` middleware.
+12. Keep the existing home routes.
+13. Register `authRoutes` using `app.use()`.
+14. Supply `"/api/auth"` as the route prefix.
+15. Supply `authRoutes` as the second argument.
+16. Register the global error handler after all application routes.
+17. Create an asynchronous function named `startServer`.
+18. Call and await `connectDatabase()`.
+19. Call and await `User.init()`.
+20. Start the Express server using `app.listen()`.
+21. Display a successful server startup message.
+22. Call `startServer()`.
+23. Handle any startup errors.
+
+### Complete solution
+
+File — `src/server.ts`
+
+import "dotenv/config";
+
+import express from "express";
+
+import { connectDatabase } from "./config/database";
+
+import homeRoutes from "./routes/homeRoutes";
+
+import authRoutes from "./routes/authRoutes";
+
+import { globalErrorHandler }
+    from "./middleware/globalErrorHandler";
+
+import User from "./models/userModel";
+
+// Initialize Express
+const app = express();
+
+// Port configuration
+const PORT = Number(process.env.PORT) || 5000;
+
+// Middleware
+app.use(express.json());
+
+// Routes
+app.use("/", homeRoutes);
+
+app.use("/api/auth", authRoutes);
+
+// Global error handler
+app.use(globalErrorHandler);
+
+// Start server
+async function startServer() {
+
+    await connectDatabase();
+
+    await User.init();
+
+    app.listen(PORT, () => {
+        console.log(
+            `Server running on port ${PORT}`
+        );
+    });
+}
+
+startServer().catch((error) => {
+
+    console.error("Server startup failed:", error);
+
+    process.exit(1);
+});
+
+
+## Updated project structure
+student-management-api/
+├── node_modules/
+├── src/
+│   ├── config/
+│   │   └── database.ts
+│   ├── controllers/
+│   │   ├── authController.ts
+│   │   └── homeController.ts
+│   ├── middleware/
+│   │   └── globalErrorHandler.ts
+│   ├── models/
+│   │   └── userModel.ts
+│   ├── routes/
+│   │   ├── authRoutes.ts
+│   │   └── homeRoutes.ts
+│   ├── services/
+│   │   └── authService.ts
+│   ├── types/
+│   │   └── userTypes.ts
+│   ├── utils/
+│   │   ├── CustomError.ts
+│   │   └── passwordUtils.ts
+│   ├── practice.ts
+│   └── server.ts
+├── .env
+├── .env.example
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── tsconfig.json
+
+
+**For all subsequent practical tasks, we will maintain this structure.** Whenever we need to register a new route or application-level middleware, we will modify `src/server.ts` directly.
+
+
+
