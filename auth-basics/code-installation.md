@@ -208,3 +208,43 @@ student-management-api/
 ├── package.json
 ├── package-lock.json
 └── tsconfig.json
+
+
+======================
+Addition
+npm install sharp
+npm list multer cloudinary sharp @types/multer --depth=0
+
+FILES TO ADD:
+src/config/cloudinary.ts
+src/config/email.ts
+src/middleware/uploadMiddleware.ts
+src/utils/processImage.ts
+src/services/uploadService.ts
+src/services/emailService.ts
+src/routes/imageRoutes.ts
+src/scripts/testBrevo.ts
+
+
+=======
+FURTHER STEPS FOR IMAGE UPLOAD
+1. Installed sharp - responsible for image size reduction.
+2. BREVO_WELCOME_ENABLED=true
+3. Changed string in profile picture to IImage in the user interface.
+ // profilePicture: string | null; 
+     profilePicture: IImage | null;
+4. In usermodel: 
+ profilePicture: {
+            // type: String,
+            type: imageSchema,
+            default: null
+        },
+        // add portfolio image
+        portfolioImages: {
+            type: [imageSchema],
+            default: []
+        },
+
+5. Configure cloudinary
+
+

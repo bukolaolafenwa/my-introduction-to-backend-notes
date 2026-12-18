@@ -61,8 +61,14 @@ const userSchema = new Schema<IUser>(
             required: isStudent
         },
         profilePicture: {
-            type: String,
+            // type: String,
+            type: imageSchema,
             default: null
+        },
+        // add portfolio image
+        portfolioImages: {
+            type: [imageSchema],
+            default: []
         },
         resetPasswordToken: {
             type: String,

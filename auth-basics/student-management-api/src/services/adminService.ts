@@ -1,15 +1,38 @@
+import type { StudentQuery } from "../types/studentQueryTypes.js";
+import { buildStudentFilter, buildStudentSort } from "../utils/studentQueryUtils.js";
+
+
 import User from "../models/userModel.js";
 import mongoose from "mongoose";
 import CustomError from "../utils/CustomError.js";
 
 
-export async function getAllStudents () {
-    const students = await User.find
-    ({role: "student"}).select
-    ("name email department level role profilePicture portfolioImages createdAt"
-       )
-        return students;
-};
+// Tasks 13-19: getAllStudents
+export async function getAllStudents(query: StudentQuery = {}) {
+    const filter = buildStudentFilter(query);
+    const sort = buildStudentSort(query);
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const skip = (page - 1) * limit;
+
+    const [students, totalStudents] = await Promise.all([
+        User.find(filter)
+            .select("name email department level role profilePicture portfolioImages createdAt")
+            .sort(sort).skip(skip).limit(limit).lean(),
+        User.countDocuments(filter)
+    ]);
+    const totalPages = Math.ceil(totalStudents / limit);
+    return {
+        students,
+        pagination: {
+            totalStudents, totalPages, currentPage: page, limit,
+            recordsOnPage: students.length,
+            hasNextPage: page < totalPages,
+            hasPreviousPage: page > 1 && totalPages > 0
+        }
+    };
+}
+
 
 
 

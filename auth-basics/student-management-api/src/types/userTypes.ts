@@ -27,7 +27,8 @@ export interface IUser {
     role: "student" | "admin";
     department?: string;
     level?: number;
-    profilePicture: string | null;
+    // profilePicture: string | null; 
+    profilePicture: IImage | null;
     portfolioImages: IImage[];
     resetPasswordToken: string;
     resetPasswordExpires: Date;

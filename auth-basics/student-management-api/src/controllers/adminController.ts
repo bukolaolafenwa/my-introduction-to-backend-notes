@@ -1,3 +1,7 @@
+import { validateStudentQuery } from "../utils/validateStudentQuery.js";
+import type { RequestHandler as StudentListHandler } from "express";
+
+
 import type { Request, Response, NextFunction } from "express";
 import { getAllStudents, getStudentById } from "../services/adminService.js";
 
@@ -5,28 +9,21 @@ import { getAllStudents, getStudentById } from "../services/adminService.js";
 
 
 // Retrieve all students
-export const fetchStudents = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-) => {
-
+// Tasks 13-19: fetchStudents
+export const fetchStudents: StudentListHandler = async (req, res, next) => {
     try {
-
-        const students = await getAllStudents();
-
+        const query = validateStudentQuery(req.query);
+        const { students, pagination } = await getAllStudents(query);
         res.status(200).json({
             message: "Students retrieved successfully",
-            totalStudents: students.length,
+            pagination,
             students
         });
-
     } catch (error) {
-
         next(error);
-
     }
 };
+
 
 
 // Retrieve a single student
