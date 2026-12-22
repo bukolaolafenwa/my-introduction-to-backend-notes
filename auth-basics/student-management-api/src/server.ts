@@ -27,8 +27,8 @@ async function startServer(): Promise<void> {
     });
 }
 
-startServer().catch(() => {
-    console.error('Startup failed. Check MongoDB, indexes and port.');
+startServer().catch((error: unknown) => {
+    console.error('Startup failed:', error);
     process.exit(1);
 });
 
